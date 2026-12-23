@@ -1,23 +1,31 @@
-
-name: Daily AutoAgent Check
+name: Daily Commit
 
 on:
   schedule:
-    - cron: '30 4 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  check:
+  commit:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Checkout repo
+        uses: actions/checkout@v3
         with:
-          python-version: '3.11'
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check Python syntax
-        run: python -m compileall -q src app.py
+      - name: Make change
+        run: |
+          echo "Auto commit on $(date)" >> auto-log.txt
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "Shubham"
+          git config --global user.email "shubhamsharmaa5aug@gmail.com"
+          git add .
+          git commit -m "Daily auto commit" || echo "No changes"
+          git push
