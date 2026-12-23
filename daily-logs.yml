@@ -1,0 +1,37 @@
+name: Daily Repository Logs
+
+on:
+  schedule:
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-logs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate daily log
+        run: |
+          mkdir -p logs
+          DATE=$(date -u +"%Y-%m-%d")
+          FILE="logs/daily-$DATE.log"
+          echo "Date: $(date -u)" >> "$FILE"
+          echo "Repository: $GITHUB_REPOSITORY" >> "$FILE"
+          echo "Branch: $GITHUB_REF_NAME" >> "$FILE"
+          echo "Run ID: $GITHUB_RUN_ID" >> "$FILE"
+          echo "Commit: $GITHUB_SHA" >> "$FILE"
+          echo "Status: Executed" >> "$FILE"
+
+      - name: Commit and push logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: daily automated logs"
+            git push
+          fi
